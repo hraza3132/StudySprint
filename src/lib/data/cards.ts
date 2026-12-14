@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
+import type { CardInput } from "@/lib/validation";
 
 export type Card = {
   id: string;
@@ -21,13 +22,9 @@ export async function listCards(deckId: string): Promise<Card[]> {
 }
 
 /** New cards start in box 1 (the column default). */
-export async function insertCard(
-  deckId: string,
-  front: string,
-  back: string,
-): Promise<void> {
+export async function insertCard(deckId: string, card: CardInput): Promise<void> {
   const { error } = await createAdminClient()
     .from("cards")
-    .insert({ deck_id: deckId, front, back });
+    .insert({ deck_id: deckId, front: card.front, back: card.back });
   if (error) throw new Error(`Failed to add card: ${error.message}`);
 }

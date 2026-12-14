@@ -1,5 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { validateCard, validateDeck } from "./validation";
+import { isUuid, validateCard, validateDeck } from "./validation";
+
+describe("isUuid", () => {
+  it.each([
+    "6f1c2a3b-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+    "6F1C2A3B-4D5E-4F60-8A9B-0C1D2E3F4A5B",
+    "00000000-0000-0000-0000-000000000000",
+  ])("accepts %s", (id) => {
+    expect(isUuid(id)).toBe(true);
+  });
+
+  it.each([
+    ["a short string", "abc"],
+    ["an empty string", ""],
+    ["a missing dash", "6f1c2a3b4d5e-4f60-8a9b-0c1d2e3f4a5b"],
+    ["a non-hex character", "6f1c2a3b-4d5e-4f60-8a9b-0c1d2e3f4a5z"],
+    ["surrounding text", " 6f1c2a3b-4d5e-4f60-8a9b-0c1d2e3f4a5b"],
+    ["a non-string", 42],
+  ])("rejects %s", (_label, id) => {
+    expect(isUuid(id)).toBe(false);
+  });
+});
 
 describe("validateDeck", () => {
   it("accepts a name and returns it trimmed", () => {
@@ -31,6 +52,11 @@ describe("validateDeck", () => {
       ok: false,
       errors: { name: "Deck name must be 100 characters or fewer." },
     });
+  });
+
+  it("counts an emoji as one character in a deck name", () => {
+    const name = "📚".repeat(100);
+    expect(validateDeck({ name })).toEqual({ ok: true, value: { name } });
   });
 
   it("measures the length after trimming", () => {
@@ -98,6 +124,18 @@ describe("validateCard", () => {
 
   it("rejects a back of 201 characters", () => {
     expect(validateCard({ front: "ok", back: "x".repeat(201) })).toEqual({
+      ok: false,
+      errors: { back: "Back must be 200 characters or fewer." },
+    });
+  });
+
+  it("counts an emoji as one character, like the database does", () => {
+    const text = "🙂".repeat(200); // 200 characters, 400 UTF-16 units
+    expect(validateCard({ front: text, back: "ok" })).toEqual({
+      ok: true,
+      value: { front: text, back: "ok" },
+    });
+    expect(validateCard({ front: "ok", back: "🙂".repeat(201) })).toEqual({
       ok: false,
       errors: { back: "Back must be 200 characters or fewer." },
     });

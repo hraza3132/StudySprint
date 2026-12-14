@@ -2,14 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeck } from "@/lib/data/decks";
 import { listCards } from "@/lib/data/cards";
+import { isUuid } from "@/lib/validation";
 import { AddCardForm } from "./add-card-form";
-
-// A malformed id would make Postgres throw (500); treat it as not found.
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function DeckPage({ params }: PageProps<"/decks/[id]">) {
   const { id } = await params;
-  if (!UUID.test(id)) notFound();
+  // A malformed id would make Postgres throw (500); treat it as not found.
+  if (!isUuid(id)) notFound();
 
   const deck = await getDeck(id);
   if (!deck) notFound();

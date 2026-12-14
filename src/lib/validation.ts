@@ -11,6 +11,13 @@ export type ValidationResult<T> =
   | { ok: true; value: T }
   | { ok: false; errors: FieldErrors<T> };
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True for a canonical UUID string (as used for deck and card ids). */
+export function isUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID.test(value);
+}
+
 /** Trims a required text field; returns the cleaned value or an error message. */
 function requiredText(
   raw: unknown,
@@ -19,7 +26,8 @@ function requiredText(
 ): { value: string; error?: string } {
   const value = typeof raw === "string" ? raw.trim() : "";
   if (value === "") return { value, error: `${label} is required.` };
-  if (value.length > max) {
+  // Count code points (like Postgres char_length), not UTF-16 units.
+  if ([...value].length > max) {
     return { value, error: `${label} must be ${max} characters or fewer.` };
   }
   return { value };
