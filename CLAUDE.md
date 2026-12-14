@@ -6,7 +6,6 @@ Next.js (App Router, TypeScript), Tailwind, Supabase Postgres, Vitest.
 Deployed on Vercel. Package manager: npm. No AI or paid APIs.
 ## Commands
 npm run dev | npm test | npm run lint | npm run build
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 ## Rules
 - One ticket at a time. Show a plan and wait for approval before coding.
 - Write tests first for all logic. Never delete or weaken a test to make it pass.
