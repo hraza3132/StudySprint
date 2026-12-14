@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { cardCountLabel, readCardBoxes } from "./deck-summary";
+import { boxCountLabel, boxCountsText, cardCountLabel, readCardBoxes } from "./deck-summary";
+
+describe("boxCountLabel", () => {
+  it("names the box and its card count", () => {
+    expect(boxCountLabel(2, 4)).toBe("Box 2: 4 cards");
+    expect(boxCountLabel(5, 1)).toBe("Box 5: 1 card");
+  });
+});
+
+describe("boxCountsText", () => {
+  it("lists every box in order, box 1 first, including empty ones", () => {
+    expect(boxCountsText([3, 0, 1, 0, 2])).toBe(
+      "Box 1: 3 cards, Box 2: 0 cards, Box 3: 1 card, Box 4: 0 cards, Box 5: 2 cards",
+    );
+  });
+});
 
 describe("cardCountLabel", () => {
   it.each([

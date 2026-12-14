@@ -1,13 +1,6 @@
-import { MAX_BOX, MIN_BOX } from "@/lib/study";
-
-const BOXES = Array.from({ length: MAX_BOX - MIN_BOX + 1 }, (_, i) => i + MIN_BOX);
-import { cardCountLabel } from "@/lib/deck-summary";
+import { BOXES, MAX_BOX, MIN_BOX } from "@/lib/study";
+import { boxCountLabel, boxCountsText } from "@/lib/deck-summary";
 import { boxBg } from "@/components/ui/box-colors";
-
-/** "Box 1: 3 cards, Box 2: 0 cards, …" for screen readers and tooltips. */
-export function boxCountsText(boxCounts: number[]): string {
-  return boxCounts.map((n, i) => `Box ${i + MIN_BOX}: ${cardCountLabel(n)}`).join(", ");
-}
 
 /**
  * Slim stacked bar: one segment per non-empty box, width proportional to its
@@ -24,21 +17,22 @@ export function BoxBar({ boxCounts }: { boxCounts: number[] }) {
       aria-label={`Cards by box: ${boxCountsText(boxCounts)}`}
       className="flex h-2 w-full gap-[2px]"
     >
-      {boxCounts.map((n, i) =>
-        n === 0 ? null : (
+      {boxCounts.map((n, i) => {
+        const box = i + MIN_BOX;
+        return n === 0 ? null : (
           <span
-            key={i}
-            title={`Box ${i + MIN_BOX}: ${cardCountLabel(n)}`}
+            key={box}
+            title={boxCountLabel(box, n)}
             style={{ flexGrow: n }}
-            className={`${boxBg(i + MIN_BOX)} min-w-1 basis-0 first:rounded-l-[4px] last:rounded-r-[4px]`}
+            className={`${boxBg(box)} min-w-1 basis-0 first:rounded-l-[4px] last:rounded-r-[4px]`}
           />
-        ),
-      )}
+        );
+      })}
     </span>
   );
 }
 
-/** One key for every bar in a list: the five box colours, labelled at the ends. */
+/** One key for every bar in a list: the box colours, labelled at the ends. */
 export function BoxBarLegend() {
   return (
     <p className="flex items-center gap-2 text-sm text-ink-muted">

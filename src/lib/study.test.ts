@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { countByBox, dropCard, missCountLabel, nextBox, nextQueue, sortQueue } from "./study";
+import { BOXES, countByBox, dropCard, missCountLabel, nextBox, nextQueue, sortQueue } from "./study";
+
+describe("BOXES", () => {
+  it("lists the Leitner boxes in order", () => {
+    expect(BOXES).toEqual([1, 2, 3, 4, 5]);
+  });
+});
 
 describe("countByBox", () => {
   it("counts zero cards in every box for an empty deck", () => {

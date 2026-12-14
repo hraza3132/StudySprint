@@ -1,13 +1,15 @@
 /** Leitner boxes run 1 (not yet learned) to 5 (well learned). */
 export const MIN_BOX = 1;
 export const MAX_BOX = 5;
+/** Every box number in order: [1, 2, 3, 4, 5]. */
+export const BOXES = Array.from({ length: MAX_BOX - MIN_BOX + 1 }, (_, i) => i + MIN_BOX);
 
 /**
  * How many cards sit in each box: index 0 is box 1, index 4 is box 5.
  * Throws on a box outside 1–5 so bad data is loud, not silently dropped.
  */
 export function countByBox(boxes: number[]): number[] {
-  const counts = Array.from({ length: MAX_BOX - MIN_BOX + 1 }, () => 0);
+  const counts = BOXES.map(() => 0);
   for (const box of boxes) {
     if (!Number.isInteger(box) || box < MIN_BOX || box > MAX_BOX) {
       throw new Error(`Card box out of range: ${box}`);

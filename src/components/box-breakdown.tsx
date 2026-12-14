@@ -7,7 +7,10 @@ import { boxBg } from "@/components/ui/box-colors";
  */
 export function BoxBreakdown({ boxCounts }: { boxCounts: number[] }) {
   return (
-    <dl className="grid grid-cols-5 gap-2">
+    <dl
+      className="grid gap-2"
+      style={{ gridTemplateColumns: `repeat(${boxCounts.length}, minmax(0, 1fr))` }}
+    >
       {boxCounts.map((n, i) => {
         const box = i + MIN_BOX;
         return (
