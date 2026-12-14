@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
+import { readCardCount } from "@/lib/deck-summary";
 
 export type Deck = { id: string; name: string; created_at: string };
 
@@ -14,7 +15,7 @@ export async function listDecks(): Promise<DeckSummary[]> {
   if (error) throw new Error(`Failed to load decks: ${error.message}`);
   return data.map(({ cards, ...deck }) => ({
     ...deck,
-    cardCount: (cards as { count: number }[])[0]?.count ?? 0,
+    cardCount: readCardCount(cards),
   }));
 }
 

@@ -1,6 +1,9 @@
 import type { ComponentProps } from "react";
 
-type TextFieldProps = Omit<ComponentProps<"input">, "id" | "name"> & {
+type TextFieldProps = Omit<
+  ComponentProps<"input">,
+  "id" | "name" | "className" | "aria-invalid" | "aria-describedby"
+> & {
   id: string;
   name: string;
   label: string;
@@ -16,6 +19,7 @@ export function TextField({ id, name, label, error, ...input }: TextFieldProps) 
         {label}
       </label>
       <input
+        {...input}
         id={id}
         name={name}
         aria-invalid={Boolean(error)}
@@ -24,7 +28,6 @@ export function TextField({ id, name, label, error, ...input }: TextFieldProps) 
           "min-h-11 rounded-md border bg-card px-3 text-base " +
           (error ? "border-error" : "border-ink/20")
         }
-        {...input}
       />
       <p id={errorId} aria-live="polite" className="min-h-5 text-sm text-error">
         {error}

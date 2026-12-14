@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getDeck } from "@/lib/data/decks";
 import { listCards } from "@/lib/data/cards";
 import { isUuid } from "@/lib/validation";
+import { cardCountLabel } from "@/lib/deck-summary";
 import { CardRow } from "@/components/card-row";
 import { buttonClass } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/page-shell";
@@ -20,18 +21,17 @@ export default async function DeckPage({ params }: PageProps<"/decks/[id]">) {
   return (
     <PageShell back={{ href: "/", label: "All decks" }}>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-4xl font-bold tracking-tight break-words">{deck.name}</h1>
-          <p className="text-ink-muted">
-            {cards.length === 1 ? "1 card" : `${cards.length} cards`}
-          </p>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="text-4xl font-bold tracking-tight wrap-anywhere">{deck.name}</h1>
+          <p className="text-ink-muted">{cardCountLabel(cards.length)}</p>
         </div>
         <Link href={`/decks/${deck.id}/study`} className={buttonClass("primary", "shrink-0")}>
-          Study this deck
+          Study
         </Link>
       </header>
 
-      <section aria-label="Cards" className="flex flex-col gap-3">
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl font-bold">Cards</h2>
         {cards.length === 0 ? (
           <p className="text-ink-muted">
             No cards yet. Add a question and its answer below.

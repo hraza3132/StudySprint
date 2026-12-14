@@ -20,7 +20,8 @@ export function buttonClass(variant: ButtonVariant = "primary", extra = "") {
 export function Button({
   variant = "primary",
   className = "",
+  type = "button",
   ...props
 }: ComponentProps<"button"> & { variant?: ButtonVariant }) {
-  return <button className={buttonClass(variant, className)} {...props} />;
+  return <button type={type} className={buttonClass(variant, className)} {...props} />;
 }

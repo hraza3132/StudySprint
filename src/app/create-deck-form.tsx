@@ -22,19 +22,17 @@ export function CreateDeckForm() {
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
-      <div className="flex-1">
-        <TextField
-          id="deck-name"
-          name="name"
-          label="New deck"
-          placeholder="e.g. Spanish verbs"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={state.errors?.name ?? state.message}
-        />
-      </div>
-      <Button type="submit" disabled={pending} className="sm:mt-8">
+    <form action={formAction} className="flex flex-col gap-1">
+      <TextField
+        id="deck-name"
+        name="name"
+        label="New deck"
+        placeholder="e.g. Spanish verbs"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        error={state.errors?.name ?? state.message}
+      />
+      <Button type="submit" disabled={pending} className="sm:self-start">
         {pending ? "Creating…" : "Create deck"}
       </Button>
     </form>
