@@ -21,6 +21,27 @@ export async function listCards(deckId: string): Promise<Card[]> {
   return data;
 }
 
+/** The card's current box and its deck, or null if the card doesn't exist. */
+export async function getCardBox(
+  id: string,
+): Promise<{ box: number; deck_id: string } | null> {
+  const { data, error } = await createAdminClient()
+    .from("cards")
+    .select("box, deck_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load card: ${error.message}`);
+  return data;
+}
+
+export async function updateCardBox(id: string, box: number): Promise<void> {
+  const { error } = await createAdminClient()
+    .from("cards")
+    .update({ box })
+    .eq("id", id);
+  if (error) throw new Error(`Failed to update card: ${error.message}`);
+}
+
 /** New cards start in box 1 (the column default). */
 export async function insertCard(deckId: string, card: CardInput): Promise<void> {
   const { error } = await createAdminClient()

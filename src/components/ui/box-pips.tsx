@@ -1,5 +1,6 @@
-// The Leitner box count moves to the study logic module in ticket 05.
-const BOXES = [1, 2, 3, 4, 5] as const;
+import { MAX_BOX, MIN_BOX } from "@/lib/study";
+
+const BOXES = Array.from({ length: MAX_BOX - MIN_BOX + 1 }, (_, i) => MIN_BOX + i);
 
 /** Leitner box as visible text ("Box 2") plus five pips filled up to it. */
 export function BoxPips({ box }: { box: number }) {
