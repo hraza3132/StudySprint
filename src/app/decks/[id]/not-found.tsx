@@ -1,13 +1,19 @@
 import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
+import { PageShell } from "@/components/ui/page-shell";
 
 export default function DeckNotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-6 py-16">
-      <h1 className="text-3xl font-bold tracking-tight">Deck not found</h1>
-      <p className="opacity-70">This deck doesn&apos;t exist, or it was deleted.</p>
-      <Link href="/" className="underline">
+    <PageShell>
+      <div className="flex flex-col gap-3">
+        <h1 className="text-4xl font-bold tracking-tight">Deck not found</h1>
+        <p className="text-ink-muted">
+          This link doesn&apos;t match any deck. It may have been deleted.
+        </p>
+      </div>
+      <Link href="/" className={buttonClass("secondary", "self-start")}>
         Back to all decks
       </Link>
-    </main>
+    </PageShell>
   );
 }

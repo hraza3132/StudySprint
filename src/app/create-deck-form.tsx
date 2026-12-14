@@ -2,6 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { createDeck, type CreateDeckState } from "./actions";
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
 
 // Nothing submitted yet: not a success, and no errors to show.
 const initialState: CreateDeckState = { ok: false };
@@ -18,35 +20,23 @@ export function CreateDeckForm() {
     },
     initialState,
   );
-  const error = state.errors?.name ?? state.message;
 
   return (
-    <form action={formAction} className="flex flex-col gap-2">
-      <label htmlFor="deck-name" className="font-medium">
-        New deck
-      </label>
-      <div className="flex gap-2">
-        <input
+    <form action={formAction} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
+      <div className="flex-1">
+        <TextField
           id="deck-name"
           name="name"
+          label="New deck"
+          placeholder="e.g. Spanish verbs"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Spanish verbs"
-          aria-invalid={Boolean(error)}
-          aria-describedby="deck-name-error"
-          className="flex-1 rounded-md border border-current/20 bg-transparent px-3 py-2"
+          error={state.errors?.name ?? state.message}
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-50"
-        >
-          {pending ? "Creating…" : "Create"}
-        </button>
       </div>
-      <p id="deck-name-error" aria-live="polite" className="min-h-5 text-sm text-red-600">
-        {error}
-      </p>
+      <Button type="submit" disabled={pending} className="sm:mt-8">
+        {pending ? "Creating…" : "Create deck"}
+      </Button>
     </form>
   );
 }

@@ -2,11 +2,10 @@
 
 import { useActionState, useState } from "react";
 import { addCard, type AddCardState } from "./actions";
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
 
 const initialState: AddCardState = { ok: false };
-
-const inputClass =
-  "rounded-md border border-current/20 bg-transparent px-3 py-2";
 
 export function AddCardForm({ deckId }: { deckId: string }) {
   // Controlled so rejected text stays for the user to fix; cleared on success.
@@ -25,46 +24,31 @@ export function AddCardForm({ deckId }: { deckId: string }) {
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">Add a card</h2>
-
-      <label htmlFor="card-front" className="font-medium">Front (question)</label>
-      <input
+    <form action={formAction} className="flex flex-col gap-2">
+      <h2 className="mb-2 text-xl font-bold">Add a card</h2>
+      <TextField
         id="card-front"
         name="front"
+        label="Front (question)"
         value={front}
         onChange={(e) => setFront(e.target.value)}
-        aria-invalid={Boolean(state.errors?.front)}
-        aria-describedby="card-front-error"
-        className={inputClass}
+        error={state.errors?.front}
       />
-      <p id="card-front-error" aria-live="polite" className="-mt-2 min-h-5 text-sm text-red-600">
-        {state.errors?.front}
-      </p>
-
-      <label htmlFor="card-back" className="font-medium">Back (answer)</label>
-      <input
+      <TextField
         id="card-back"
         name="back"
+        label="Back (answer)"
         value={back}
         onChange={(e) => setBack(e.target.value)}
-        aria-invalid={Boolean(state.errors?.back)}
-        aria-describedby="card-back-error"
-        className={inputClass}
+        error={state.errors?.back}
       />
-      <p id="card-back-error" aria-live="polite" className="-mt-2 min-h-5 text-sm text-red-600">
-        {state.errors?.back}
-      </p>
-
-      <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-50"
-        >
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+        <Button type="submit" disabled={pending}>
           {pending ? "Adding…" : "Add card"}
-        </button>
-        <p aria-live="polite" className="text-sm text-red-600">{state.message}</p>
+        </Button>
+        <p aria-live="polite" className="text-sm text-error">
+          {state.message}
+        </p>
       </div>
     </form>
   );

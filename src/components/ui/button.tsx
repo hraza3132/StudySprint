@@ -1,0 +1,26 @@
+import type { ComponentProps } from "react";
+
+export type ButtonVariant = "primary" | "secondary";
+
+const base =
+  "inline-flex min-h-11 items-center justify-center rounded-md px-5 font-semibold " +
+  "transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+
+const variants: Record<ButtonVariant, string> = {
+  primary: "bg-accent text-white hover:bg-accent-strong",
+  secondary:
+    "border-2 border-accent bg-card text-accent hover:bg-accent/5",
+};
+
+/** Class names for a button-looking element; also used on links (e.g. Study). */
+export function buttonClass(variant: ButtonVariant = "primary", extra = "") {
+  return `${base} ${variants[variant]} ${extra}`.trim();
+}
+
+export function Button({
+  variant = "primary",
+  className = "",
+  ...props
+}: ComponentProps<"button"> & { variant?: ButtonVariant }) {
+  return <button className={buttonClass(variant, className)} {...props} />;
+}

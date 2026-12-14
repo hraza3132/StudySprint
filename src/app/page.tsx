@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { listDecks } from "@/lib/data/decks";
+import { DeckList } from "@/components/deck-list";
+import { PageShell } from "@/components/ui/page-shell";
 import { CreateDeckForm } from "./create-deck-form";
 
 export default async function Home() {
@@ -8,35 +9,20 @@ export default async function Home() {
   const decks = await listDecks();
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-16">
+    <PageShell>
       <header className="flex flex-col gap-2">
         <h1 className="text-4xl font-bold tracking-tight">StudySprint</h1>
-        <p className="text-lg opacity-70">
-          Flashcard decks with Leitner-box study.
+        <p className="text-lg text-ink-muted">
+          Short study sessions. The cards you miss come back first.
         </p>
       </header>
 
       <CreateDeckForm />
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Decks</h2>
-        {decks.length === 0 ? (
-          <p className="opacity-70">No decks yet. Create one above.</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {decks.map((deck) => (
-              <li key={deck.id}>
-                <Link
-                  href={`/decks/${deck.id}`}
-                  className="block rounded-md border border-current/15 px-4 py-3 hover:bg-current/5"
-                >
-                  {deck.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+      <section className="flex flex-col gap-4">
+        <h2 className="text-xl font-bold">Your decks</h2>
+        <DeckList decks={decks} />
       </section>
-    </main>
+    </PageShell>
   );
 }

@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { getDeck } from "@/lib/data/decks";
 import { listCards } from "@/lib/data/cards";
 import { isUuid } from "@/lib/validation";
+import { CardRow } from "@/components/card-row";
+import { buttonClass } from "@/components/ui/button";
+import { PageShell } from "@/components/ui/page-shell";
 import { AddCardForm } from "./add-card-form";
 
 export default async function DeckPage({ params }: PageProps<"/decks/[id]">) {
@@ -15,43 +18,34 @@ export default async function DeckPage({ params }: PageProps<"/decks/[id]">) {
   const cards = await listCards(id);
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-16">
-      <header className="flex flex-col gap-3">
-        <Link href="/" className="text-sm opacity-70 hover:opacity-100">
-          ← All decks
-        </Link>
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-3xl font-bold tracking-tight break-words">{deck.name}</h1>
-          <Link
-            href={`/decks/${deck.id}/study`}
-            className="shrink-0 rounded-md bg-foreground px-4 py-2 font-medium text-background"
-          >
-            Study
-          </Link>
+    <PageShell back={{ href: "/", label: "All decks" }}>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-4xl font-bold tracking-tight break-words">{deck.name}</h1>
+          <p className="text-ink-muted">
+            {cards.length === 1 ? "1 card" : `${cards.length} cards`}
+          </p>
         </div>
+        <Link href={`/decks/${deck.id}/study`} className={buttonClass("primary", "shrink-0")}>
+          Study this deck
+        </Link>
       </header>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Cards ({cards.length})</h2>
+      <section aria-label="Cards" className="flex flex-col gap-3">
         {cards.length === 0 ? (
-          <p className="opacity-70">No cards yet. Add one below.</p>
+          <p className="text-ink-muted">
+            No cards yet. Add a question and its answer below.
+          </p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {cards.map((card) => (
-              <li
-                key={card.id}
-                className="grid grid-cols-[1fr_1fr_auto] items-start gap-4 rounded-md border border-current/15 px-4 py-3"
-              >
-                <span className="break-words">{card.front}</span>
-                <span className="break-words opacity-80">{card.back}</span>
-                <span className="text-sm opacity-70 whitespace-nowrap">Box {card.box}</span>
-              </li>
+              <CardRow key={card.id} card={card} />
             ))}
           </ul>
         )}
       </section>
 
       <AddCardForm deckId={deck.id} />
-    </main>
+    </PageShell>
   );
 }
