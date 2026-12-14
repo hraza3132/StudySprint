@@ -12,6 +12,16 @@ export async function listDecks(): Promise<Deck[]> {
   return data;
 }
 
+export async function getDeck(id: string): Promise<Deck | null> {
+  const { data, error } = await createAdminClient()
+    .from("decks")
+    .select("id, name, created_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load deck: ${error.message}`);
+  return data;
+}
+
 export async function insertDeck(name: string): Promise<void> {
   const { error } = await createAdminClient().from("decks").insert({ name });
   if (error) throw new Error(`Failed to create deck: ${error.message}`);
