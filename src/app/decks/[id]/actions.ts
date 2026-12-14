@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { insertCard } from "@/lib/data/cards";
+import { deckPath } from "@/lib/paths";
 import {
   isUuid,
   validateCard,
@@ -39,6 +40,6 @@ export async function addCard(
     return { ok: false, message: "Could not add the card. Please try again." };
   }
 
-  revalidatePath(`/decks/${deckId}`);
+  revalidatePath(deckPath(deckId));
   return { ok: true };
 }

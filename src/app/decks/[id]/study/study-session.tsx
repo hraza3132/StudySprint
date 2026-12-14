@@ -1,14 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { QueueCard } from "@/lib/data/cards";
+import { deckPath } from "@/lib/paths";
 import { GradeButtons } from "@/components/study/grade-buttons";
 import { SessionSummary } from "@/components/study/session-summary";
 import { StudyCard } from "@/components/study/study-card";
+import { BackLink } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
 import { recordAnswer } from "./actions";
 
-export type StudyCardData = { id: string; front: string; back: string; box: number };
+const ANSWER_ID = "study-answer";
 
 /**
  * One pass through the queue (already in study order). Each answer is saved
@@ -21,30 +23,32 @@ export function StudySession({
 }: {
   deckId: string;
   deckName: string;
-  queue: StudyCardData[];
+  queue: QueueCard[];
 }) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const savingRef = useRef(false); // synchronous double-submit guard
   const gradeRef = useRef<HTMLDivElement>(null);
   const showRef = useRef<HTMLButtonElement>(null);
 
   const card = queue[index];
   const done = index >= queue.length;
 
-  // Keep keyboard focus on the control that just appeared.
+  // Keep keyboard focus on the control that just appeared (or came back).
   useEffect(() => {
     if (done) return;
     if (revealed) gradeRef.current?.focus();
     else if (index > 0) showRef.current?.focus();
-  }, [revealed, index, done]);
+  }, [revealed, index, done, error]);
 
-  // Space turns the card over (unless a button or field already has focus).
+  // Space turns the card over, unless a control already has focus.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (e.key !== " " || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target as HTMLElement;
-      if (e.key !== " " || revealed || done || target.closest("button, input, a")) return;
+      if (revealed || done || target.closest("button, a, input, textarea, select")) return;
       e.preventDefault();
       setRevealed(true);
     }
@@ -53,28 +57,31 @@ export function StudySession({
   }, [revealed, done]);
 
   async function grade(correct: boolean) {
-    if (!card || saving) return;
+    if (!card || savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     setError(null);
-    const result = await recordAnswer(card.id, correct);
-    setSaving(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
+    try {
+      const result = await recordAnswer(card.id, correct);
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      setRevealed(false);
+      setIndex((i) => i + 1);
+    } catch {
+      // The request itself failed (e.g. offline): keep the card, allow a retry.
+      setError("Couldn't save your answer. Check your connection and try again.");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
-    setRevealed(false);
-    setIndex((i) => i + 1);
   }
 
   return (
     <main className="mx-auto flex w-full max-w-[40rem] flex-1 flex-col gap-6 px-5 pt-4 pb-6 sm:pt-10">
       <div className="flex min-h-11 items-center justify-between gap-4">
-        <Link
-          href={`/decks/${deckId}`}
-          className="inline-flex min-h-11 min-w-0 items-center text-ink-muted underline-offset-4 hover:text-ink hover:underline"
-        >
-          <span className="truncate">← {deckName}</span>
-        </Link>
+        <BackLink href={deckPath(deckId)} label={deckName} />
         {!done && (
           <p className="shrink-0 text-sm text-ink-muted" aria-live="polite">
             Card {index + 1} of {queue.length}
@@ -87,20 +94,21 @@ export function StudySession({
       ) : (
         <>
           <div className="flex flex-1 items-center">
+            {/* Keyed by position too, so a card asked again (06) starts face down. */}
             <StudyCard
-              key={card.id}
+              key={`${card.id}-${index}`}
               front={card.front}
               back={card.back}
-              box={card.box}
               revealed={revealed}
               onReveal={() => setRevealed(true)}
+              answerId={ANSWER_ID}
             />
           </div>
 
           {/* Sticks to the bottom of a phone screen, within thumb reach. */}
           <div className="sticky bottom-0 -mx-5 flex flex-col gap-2 bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {revealed ? (
-              <GradeButtons ref={gradeRef} disabled={saving} onGrade={grade} />
+              <GradeButtons ref={gradeRef} disabled={saving} onGrade={grade} answerId={ANSWER_ID} />
             ) : (
               <Button ref={showRef} variant="primary" onClick={() => setRevealed(true)}>
                 Show answer

@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { getCardBox, updateCardBox } from "@/lib/data/cards";
+import { deckPath } from "@/lib/paths";
 import { nextBox } from "@/lib/study";
 import { isUuid } from "@/lib/validation";
 
-export type RecordAnswerResult = { ok: true; box: number } | { ok: false; message: string };
+export type RecordAnswerResult = { ok: true } | { ok: false; message: string };
 
 /**
  * Saves one answer. The new box is computed here from the box stored in the
@@ -23,10 +24,9 @@ export async function recordAnswer(
     const card = await getCardBox(cardId);
     if (!card) return { ok: false, message: "This card no longer exists." };
 
-    const box = nextBox(card.box, correct);
-    await updateCardBox(cardId, box);
-    revalidatePath(`/decks/${card.deck_id}`);
-    return { ok: true, box };
+    await updateCardBox(cardId, nextBox(card.box, correct));
+    revalidatePath(deckPath(card.deck_id));
+    return { ok: true };
   } catch (err) {
     console.error(err);
     return { ok: false, message: "Couldn't save your answer. Try again." };

@@ -4,6 +4,7 @@ import { getDeck } from "@/lib/data/decks";
 import { listCards } from "@/lib/data/cards";
 import { isUuid } from "@/lib/validation";
 import { cardCountLabel } from "@/lib/deck-summary";
+import { studyPath } from "@/lib/paths";
 import { CardRow } from "@/components/card-row";
 import { buttonClass } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/page-shell";
@@ -25,7 +26,7 @@ export default async function DeckPage({ params }: PageProps<"/decks/[id]">) {
           <h1 className="text-4xl font-bold tracking-tight wrap-anywhere">{deck.name}</h1>
           <p className="text-ink-muted">{cardCountLabel(cards.length)}</p>
         </div>
-        <Link href={`/decks/${deck.id}/study`} className={buttonClass("primary", "shrink-0")}>
+        <Link href={studyPath(deck.id)} className={buttonClass("primary", "shrink-0")}>
           Study
         </Link>
       </header>
