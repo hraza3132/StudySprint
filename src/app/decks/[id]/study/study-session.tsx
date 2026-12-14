@@ -8,24 +8,28 @@ import { SessionSummary } from "@/components/study/session-summary";
 import { StudyCard } from "@/components/study/study-card";
 import { BackLink } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
+import { nextQueue } from "@/lib/study";
 import { recordAnswer } from "./actions";
 
 const ANSWER_ID = "study-answer";
 
 /**
- * One pass through the queue (already in study order). Each answer is saved
- * before moving on; ticket 06 replaces the index with `nextQueue` retries.
+ * Drives a session with `nextQueue`: the front of the queue is asked, a miss
+ * goes to the back, and the session ends when the queue is empty. Each answer
+ * is saved (new box computed on the server) before the queue moves on.
  */
 export function StudySession({
   deckId,
   deckName,
-  queue,
+  initialQueue,
 }: {
   deckId: string;
   deckName: string;
-  queue: QueueCard[];
+  initialQueue: QueueCard[];
 }) {
-  const [index, setIndex] = useState(0);
+  const [queue, setQueue] = useState(initialQueue);
+  const [misses, setMisses] = useState(0);
+  const [turn, setTurn] = useState(0); // answers saved so far; keys each showing
   const [revealed, setRevealed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,15 +37,15 @@ export function StudySession({
   const gradeRef = useRef<HTMLDivElement>(null);
   const showRef = useRef<HTMLButtonElement>(null);
 
-  const card = queue[index];
-  const done = index >= queue.length;
+  const card = queue[0];
+  const done = queue.length === 0;
 
   // Keep keyboard focus on the control that just appeared (or came back).
   useEffect(() => {
     if (done) return;
     if (revealed) gradeRef.current?.focus();
-    else if (index > 0) showRef.current?.focus();
-  }, [revealed, index, done, error]);
+    else if (turn > 0) showRef.current?.focus();
+  }, [revealed, turn, done, error]);
 
   // Space turns the card over, unless a control already has focus.
   useEffect(() => {
@@ -68,7 +72,9 @@ export function StudySession({
         return;
       }
       setRevealed(false);
-      setIndex((i) => i + 1);
+      setQueue((q) => nextQueue(q, card.id, correct));
+      if (!correct) setMisses((m) => m + 1);
+      setTurn((t) => t + 1);
     } catch {
       // The request itself failed (e.g. offline): keep the card, allow a retry.
       setError("Couldn't save your answer. Check your connection and try again.");
@@ -84,19 +90,19 @@ export function StudySession({
         <BackLink href={deckPath(deckId)} label={deckName} />
         {!done && (
           <p className="shrink-0 text-sm text-ink-muted" aria-live="polite">
-            Card {index + 1} of {queue.length}
+            {queue.length} left
           </p>
         )}
       </div>
 
       {done ? (
-        <SessionSummary deckId={deckId} studied={queue.length} />
+        <SessionSummary deckId={deckId} studied={initialQueue.length} misses={misses} />
       ) : (
         <>
           <div className="flex flex-1 items-center">
-            {/* Keyed by position too, so a card asked again (06) starts face down. */}
+            {/* Keyed by turn too, so a card asked again starts face down. */}
             <StudyCard
-              key={`${card.id}-${index}`}
+              key={`${card.id}-${turn}`}
               front={card.front}
               back={card.back}
               revealed={revealed}

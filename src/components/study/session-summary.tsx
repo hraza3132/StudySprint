@@ -3,11 +3,19 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { buttonClass } from "@/components/ui/button";
-import { cardCountLabel } from "@/lib/deck-summary";
+import { cardCountLabel, missCountLabel } from "@/lib/deck-summary";
 import { deckPath } from "@/lib/paths";
 
-/** End of a session. Takes focus so it is announced. Ticket 06 adds misses. */
-export function SessionSummary({ deckId, studied }: { deckId: string; studied: number }) {
+/** End of a session: cards studied and total misses. Takes focus so it is announced. */
+export function SessionSummary({
+  deckId,
+  studied,
+  misses,
+}: {
+  deckId: string;
+  studied: number;
+  misses: number;
+}) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), []);
 
@@ -17,9 +25,10 @@ export function SessionSummary({ deckId, studied }: { deckId: string; studied: n
         <h1 ref={headingRef} tabIndex={-1} className="text-4xl font-bold tracking-tight outline-none">
           Session complete
         </h1>
-        <p className="text-lg text-ink-muted">
-          You went through {cardCountLabel(studied)}. Their new boxes are saved.
+        <p className="text-lg">
+          You studied {cardCountLabel(studied)} with {missCountLabel(misses)}.
         </p>
+        <p className="text-ink-muted">Every card is now answered correctly, and its box is saved.</p>
       </div>
       <Link href={deckPath(deckId)} className={buttonClass("primary", "self-start")}>
         Back to deck

@@ -12,6 +12,21 @@ export function sortQueue<T extends Queueable>(cards: T[]): T[] {
   );
 }
 
+/**
+ * The session queue after answering one card: correct removes it, wrong moves
+ * it to the end so it is asked again. The session is over when it's empty.
+ * Returns a new array; an id that isn't in the queue changes nothing.
+ */
+export function nextQueue<T extends { id: string }>(
+  queue: T[],
+  cardId: string,
+  correct: boolean,
+): T[] {
+  const card = queue.find((c) => c.id === cardId);
+  const rest = queue.filter((c) => c.id !== cardId);
+  return correct || !card ? rest : [...rest, card];
+}
+
 /** Correct moves a card up one box (capped at 5); wrong sends it back to 1. */
 export function nextBox(box: number, correct: boolean): number {
   return correct ? Math.min(box + 1, MAX_BOX) : MIN_BOX;

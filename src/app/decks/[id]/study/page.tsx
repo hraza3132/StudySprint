@@ -34,5 +34,5 @@ export default async function StudyPage({ params }: PageProps<"/decks/[id]/study
   }
 
   const queue = sortQueue(cards).map(toQueueCard);
-  return <StudySession deckId={deck.id} deckName={deck.name} queue={queue} />;
+  return <StudySession deckId={deck.id} deckName={deck.name} initialQueue={queue} />;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextBox, sortQueue } from "./study";
+import { nextBox, nextQueue, sortQueue } from "./study";
 
 const card = (id: string, box: number, created_at: string) => ({ id, box, created_at });
 
@@ -60,5 +60,56 @@ describe("sortQueue", () => {
 
   it("returns an empty queue for an empty deck", () => {
     expect(sortQueue([])).toEqual([]);
+  });
+});
+
+describe("nextQueue", () => {
+  const ids = (queue: { id: string }[]) => queue.map((c) => c.id);
+  const q = (...names: string[]) => names.map((id) => ({ id }));
+
+  it("removes a card answered correctly", () => {
+    expect(ids(nextQueue(q("a", "b", "c"), "a", true))).toEqual(["b", "c"]);
+  });
+
+  it("moves a missed card to the end, keeping the others in order", () => {
+    expect(ids(nextQueue(q("a", "b", "c"), "a", false))).toEqual(["b", "c", "a"]);
+  });
+
+  it("empties once every card has been answered correctly", () => {
+    let queue = q("a", "b");
+    queue = nextQueue(queue, "a", true);
+    queue = nextQueue(queue, "b", true);
+    expect(queue).toEqual([]);
+  });
+
+  it("keeps bringing back a card missed several times until it is answered correctly", () => {
+    // Always answer the card at the front, as the study page does.
+    const answers: [string, boolean][] = [
+      ["a", false], // a missed -> b, a
+      ["b", true], //  b right  -> a
+      ["a", false], // a missed again, only card left -> a
+      ["a", false], // and again -> a
+      ["a", true], //  finally right -> empty
+    ];
+    let queue = q("a", "b");
+    const seen: string[] = [];
+    for (const [id, correct] of answers) {
+      expect(queue[0].id).toBe(id);
+      seen.push(id);
+      queue = nextQueue(queue, id, correct);
+    }
+    expect(seen).toEqual(["a", "b", "a", "a", "a"]);
+    expect(queue).toEqual([]);
+  });
+
+  it("leaves the input queue unchanged", () => {
+    const queue = q("a", "b");
+    nextQueue(queue, "a", false);
+    expect(ids(queue)).toEqual(["a", "b"]);
+  });
+
+  it("returns the queue unchanged for a card that isn't in it", () => {
+    expect(ids(nextQueue(q("a", "b"), "zzz", false))).toEqual(["a", "b"]);
+    expect(ids(nextQueue(q("a", "b"), "zzz", true))).toEqual(["a", "b"]);
   });
 });
