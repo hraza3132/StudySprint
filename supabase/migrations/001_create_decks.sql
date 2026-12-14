@@ -3,6 +3,7 @@
 
 create table if not exists public.decks (
   id uuid primary key default gen_random_uuid(),
+  -- 100 = DECK_NAME_MAX in src/lib/validation.ts; change both together.
   name text not null check (char_length(name) between 1 and 100),
   created_at timestamptz not null default now()
 );

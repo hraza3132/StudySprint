@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { insertDeck } from "@/lib/data/decks";
-import { validateDeck } from "@/lib/validation";
+import { validateDeck, type FieldErrors, type DeckInput } from "@/lib/validation";
 
 export type CreateDeckState = {
   ok: boolean;
-  errors?: { name?: string };
+  errors?: FieldErrors<DeckInput>;
   message?: string;
 };
 

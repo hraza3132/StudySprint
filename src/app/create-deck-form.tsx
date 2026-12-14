@@ -2,9 +2,9 @@
 
 import { useActionState, useState } from "react";
 import { createDeck, type CreateDeckState } from "./actions";
-import { DECK_NAME_MAX } from "@/lib/validation";
 
-const initialState: CreateDeckState = { ok: true };
+// Nothing submitted yet: not a success, and no errors to show.
+const initialState: CreateDeckState = { ok: false };
 
 export function CreateDeckForm() {
   // Controlled so a rejected name stays in the box for the user to fix;
@@ -31,7 +31,6 @@ export function CreateDeckForm() {
           name="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          maxLength={DECK_NAME_MAX}
           placeholder="e.g. Spanish verbs"
           aria-invalid={Boolean(error)}
           aria-describedby="deck-name-error"

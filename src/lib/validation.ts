@@ -1,10 +1,13 @@
+// Keep in sync with the CHECK in supabase/migrations/001_create_decks.sql.
 export const DECK_NAME_MAX = 100;
 
 export type DeckInput = { name: string };
 
+export type FieldErrors<T> = Partial<Record<keyof T, string>>;
+
 export type ValidationResult<T> =
   | { ok: true; value: T }
-  | { ok: false; errors: Partial<Record<keyof T, string>> };
+  | { ok: false; errors: FieldErrors<T> };
 
 export function validateDeck(input: { name?: unknown }): ValidationResult<DeckInput> {
   const name = typeof input.name === "string" ? input.name.trim() : "";
