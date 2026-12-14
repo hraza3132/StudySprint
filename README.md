@@ -1,10 +1,13 @@
 # StudySprint
 
+[![CI](https://github.com/hraza3132/StudySprint/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hraza3132/StudySprint/actions/workflows/ci.yml)
+
 A tiny flashcard app: decks of cards, studied with Leitner boxes (1–5).
 
 **Production:** https://study-sprint-orpin.vercel.app/
 
-Every push to `main` redeploys automatically on Vercel.
+Every push to `main` redeploys automatically on Vercel. Every push to any
+branch runs lint, typecheck and tests in GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Stack
 
