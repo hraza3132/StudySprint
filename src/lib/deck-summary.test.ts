@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardCountLabel, missCountLabel, readCardCount } from "./deck-summary";
-
-describe("missCountLabel", () => {
-  it.each([
-    [0, "no misses"],
-    [1, "1 miss"],
-    [2, "2 misses"],
-    [12, "12 misses"],
-  ])("labels %i as %s", (n, label) => {
-    expect(missCountLabel(n)).toBe(label);
-  });
-});
+import { cardCountLabel, readCardCount } from "./deck-summary";
 
 describe("cardCountLabel", () => {
   it.each([

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { buttonClass } from "@/components/ui/button";
-import { cardCountLabel, missCountLabel } from "@/lib/deck-summary";
+import { cardCountLabel } from "@/lib/deck-summary";
 import { deckPath } from "@/lib/paths";
+import { missCountLabel } from "@/lib/study";
 
 /** End of a session: cards studied and total misses. Takes focus so it is announced. */
 export function SessionSummary({

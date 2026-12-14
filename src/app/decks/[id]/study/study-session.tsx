@@ -8,7 +8,7 @@ import { SessionSummary } from "@/components/study/session-summary";
 import { StudyCard } from "@/components/study/study-card";
 import { BackLink } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
-import { nextQueue } from "@/lib/study";
+import { dropCard, nextQueue } from "@/lib/study";
 import { recordAnswer } from "./actions";
 
 const ANSWER_ID = "study-answer";
@@ -29,10 +29,12 @@ export function StudySession({
 }) {
   const [queue, setQueue] = useState(initialQueue);
   const [misses, setMisses] = useState(0);
-  const [turn, setTurn] = useState(0); // answers saved so far; keys each showing
+  const [skipped, setSkipped] = useState(0); // cards deleted mid-session
+  const [advanceCount, setAdvanceCount] = useState(0); // times the queue moved on
   const [revealed, setRevealed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const savingRef = useRef(false); // synchronous double-submit guard
   const gradeRef = useRef<HTMLDivElement>(null);
   const showRef = useRef<HTMLButtonElement>(null);
@@ -44,8 +46,8 @@ export function StudySession({
   useEffect(() => {
     if (done) return;
     if (revealed) gradeRef.current?.focus();
-    else if (turn > 0) showRef.current?.focus();
-  }, [revealed, turn, done, error]);
+    else if (advanceCount > 0) showRef.current?.focus();
+  }, [revealed, advanceCount, done, error]);
 
   // Space turns the card over, unless a control already has focus.
   useEffect(() => {
@@ -65,8 +67,18 @@ export function StudySession({
     savingRef.current = true;
     setSaving(true);
     setError(null);
+    setNotice(null);
     try {
       const result = await recordAnswer(card.id, correct);
+      if (!result.ok && result.gone) {
+        // Deleted since the session began: skip it rather than get stuck.
+        setRevealed(false);
+        setQueue((q) => dropCard(q, card.id));
+        setSkipped((s) => s + 1);
+        setAdvanceCount((n) => n + 1);
+        setNotice(result.message);
+        return;
+      }
       if (!result.ok) {
         setError(result.message);
         return;
@@ -74,7 +86,7 @@ export function StudySession({
       setRevealed(false);
       setQueue((q) => nextQueue(q, card.id, correct));
       if (!correct) setMisses((m) => m + 1);
-      setTurn((t) => t + 1);
+      setAdvanceCount((n) => n + 1);
     } catch {
       // The request itself failed (e.g. offline): keep the card, allow a retry.
       setError("Couldn't save your answer. Check your connection and try again.");
@@ -96,13 +108,17 @@ export function StudySession({
       </div>
 
       {done ? (
-        <SessionSummary deckId={deckId} studied={initialQueue.length} misses={misses} />
+        <SessionSummary
+          deckId={deckId}
+          studied={initialQueue.length - skipped}
+          misses={misses}
+        />
       ) : (
         <>
           <div className="flex flex-1 items-center">
-            {/* Keyed by turn too, so a card asked again starts face down. */}
+            {/* Keyed by advanceCount too, so a card asked again starts face down. */}
             <StudyCard
-              key={`${card.id}-${turn}`}
+              key={`${card.id}-${advanceCount}`}
               front={card.front}
               back={card.back}
               revealed={revealed}
@@ -120,8 +136,11 @@ export function StudySession({
                 Show answer
               </Button>
             )}
-            <p aria-live="polite" className="min-h-5 text-center text-sm text-error">
-              {error}
+            <p
+              aria-live="polite"
+              className={`min-h-5 text-center text-sm ${error ? "text-error" : "text-ink-muted"}`}
+            >
+              {error ?? notice}
             </p>
           </div>
         </>

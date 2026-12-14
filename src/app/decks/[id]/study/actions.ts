@@ -6,7 +6,10 @@ import { deckPath } from "@/lib/paths";
 import { nextBox } from "@/lib/study";
 import { isUuid } from "@/lib/validation";
 
-export type RecordAnswerResult = { ok: true } | { ok: false; message: string };
+export type RecordAnswerResult =
+  | { ok: true }
+  /** `gone`: the card was deleted (e.g. in the dashboard) since the session began. */
+  | { ok: false; message: string; gone?: true };
 
 /**
  * Saves one answer. The new box is computed here from the box stored in the
@@ -22,7 +25,7 @@ export async function recordAnswer(
 
   try {
     const card = await getCardBox(cardId);
-    if (!card) return { ok: false, message: "This card no longer exists." };
+    if (!card) return { ok: false, gone: true, message: "That card was deleted, so it was skipped." };
 
     await updateCardBox(cardId, nextBox(card.box, correct));
     revalidatePath(deckPath(card.deck_id));

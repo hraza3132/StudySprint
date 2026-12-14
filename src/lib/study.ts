@@ -27,6 +27,17 @@ export function nextQueue<T extends { id: string }>(
   return correct || !card ? rest : [...rest, card];
 }
 
+/** The queue without a card that no longer exists (e.g. deleted mid-session). */
+export function dropCard<T extends { id: string }>(queue: T[], cardId: string): T[] {
+  return queue.filter((c) => c.id !== cardId);
+}
+
+/** For the end-of-session summary: "no misses", "1 miss", "3 misses". */
+export function missCountLabel(n: number): string {
+  if (n === 0) return "no misses";
+  return n === 1 ? "1 miss" : `${n} misses`;
+}
+
 /** Correct moves a card up one box (capped at 5); wrong sends it back to 1. */
 export function nextBox(box: number, correct: boolean): number {
   return correct ? Math.min(box + 1, MAX_BOX) : MIN_BOX;

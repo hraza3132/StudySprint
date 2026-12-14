@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { nextBox, nextQueue, sortQueue } from "./study";
+import { dropCard, missCountLabel, nextBox, nextQueue, sortQueue } from "./study";
+
+describe("missCountLabel", () => {
+  it.each([
+    [0, "no misses"],
+    [1, "1 miss"],
+    [2, "2 misses"],
+    [12, "12 misses"],
+  ])("labels %i as %s", (n, label) => {
+    expect(missCountLabel(n)).toBe(label);
+  });
+});
 
 const card = (id: string, box: number, created_at: string) => ({ id, box, created_at });
 
@@ -111,5 +122,19 @@ describe("nextQueue", () => {
   it("returns the queue unchanged for a card that isn't in it", () => {
     expect(ids(nextQueue(q("a", "b"), "zzz", false))).toEqual(["a", "b"]);
     expect(ids(nextQueue(q("a", "b"), "zzz", true))).toEqual(["a", "b"]);
+  });
+});
+
+describe("dropCard", () => {
+  const q = (...names: string[]) => names.map((id) => ({ id }));
+
+  it("removes a card that no longer exists, keeping the rest in order", () => {
+    expect(dropCard(q("a", "b", "c"), "b").map((c) => c.id)).toEqual(["a", "c"]);
+  });
+
+  it("leaves the input queue unchanged", () => {
+    const queue = q("a", "b");
+    dropCard(queue, "a");
+    expect(queue.map((c) => c.id)).toEqual(["a", "b"]);
   });
 });
