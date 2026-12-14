@@ -34,6 +34,20 @@ export async function getDeck(id: string): Promise<Deck | null> {
   return data;
 }
 
+/**
+ * Deletes a deck; its cards go with it (`on delete cascade`). Returns false
+ * if there was no such deck (e.g. already deleted in another tab).
+ */
+export async function removeDeck(id: string): Promise<boolean> {
+  const { data, error } = await createAdminClient()
+    .from("decks")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  if (error) throw new Error(`Failed to delete deck: ${error.message}`);
+  return data.length > 0;
+}
+
 export async function insertDeck(name: string): Promise<void> {
   const { error } = await createAdminClient().from("decks").insert({ name });
   if (error) throw new Error(`Failed to create deck: ${error.message}`);

@@ -1,5 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { boxCountLabel, boxCountsText, cardCountLabel, readCardBoxes } from "./deck-summary";
+import {
+  boxCountLabel,
+  boxCountsText,
+  cardCountLabel,
+  deleteConfirmText,
+  readCardBoxes,
+} from "./deck-summary";
+
+describe("deleteConfirmText", () => {
+  it("asks about the deck alone when it has no cards", () => {
+    expect(deleteConfirmText("Spanish", 0)).toBe('Delete "Spanish"?');
+  });
+
+  it("names the cards that go with it", () => {
+    expect(deleteConfirmText("Spanish", 1)).toBe('Delete "Spanish" and its 1 card?');
+    expect(deleteConfirmText("Spanish", 12)).toBe('Delete "Spanish" and its 12 cards?');
+  });
+
+  it("keeps the name exactly as written", () => {
+    expect(deleteConfirmText('Verbs "irregular" 🇪🇸', 2)).toBe(
+      'Delete "Verbs "irregular" 🇪🇸" and its 2 cards?',
+    );
+  });
+});
 
 describe("boxCountLabel", () => {
   it("names the box and its card count", () => {

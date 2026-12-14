@@ -11,6 +11,7 @@ import { CardRow } from "@/components/card-row";
 import { buttonClass } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/page-shell";
 import { AddCardForm } from "./add-card-form";
+import { DeleteDeck } from "./delete-deck";
 
 export default async function DeckPage({ params }: PageProps<"/decks/[id]">) {
   const { id } = await params;
@@ -56,6 +57,8 @@ export default async function DeckPage({ params }: PageProps<"/decks/[id]">) {
       </section>
 
       <AddCardForm deckId={deck.id} />
+
+      <DeleteDeck deckId={deck.id} deckName={deck.name} cardCount={cards.length} />
     </PageShell>
   );
 }

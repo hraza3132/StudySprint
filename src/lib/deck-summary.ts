@@ -5,6 +5,12 @@ export function cardCountLabel(n: number): string {
   return n === 1 ? "1 card" : `${n} cards`;
 }
 
+/** 'Delete "Spanish"?' or 'Delete "Spanish" and its 12 cards?'. */
+export function deleteConfirmText(name: string, cardCount: number): string {
+  if (cardCount === 0) return `Delete "${name}"?`;
+  return `Delete "${name}" and its ${cardCountLabel(cardCount)}?`;
+}
+
 /** "Box 2: 4 cards". */
 export function boxCountLabel(box: number, n: number): string {
   return `Box ${box}: ${cardCountLabel(n)}`;

@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { insertCard } from "@/lib/data/cards";
+import { removeDeck } from "@/lib/data/decks";
 import { deckPath } from "@/lib/paths";
 import {
   isUuid,
@@ -42,4 +44,23 @@ export async function addCard(
 
   revalidatePath(deckPath(deckId));
   return { ok: true };
+}
+
+/** Only returned on failure: on success the action redirects home. */
+export type DeleteDeckResult = { message: string };
+
+export async function deleteDeck(deckId: unknown): Promise<DeleteDeckResult> {
+  if (!isUuid(deckId)) return { message: "Deck not found." };
+
+  try {
+    // false = already gone (another tab): the outcome the user wanted, so go on.
+    await removeDeck(deckId);
+  } catch (err) {
+    console.error(err);
+    return { message: "Couldn't delete the deck. Try again." };
+  }
+
+  // Outside the try: redirect works by throwing.
+  revalidatePath("/");
+  redirect("/");
 }
