@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { insertDeck } from "@/lib/data/decks";
 import { validateDeck, type FieldErrors, type DeckInput } from "@/lib/validation";
+import { retryMessage } from "@/lib/messages";
 
 export type CreateDeckState = {
   ok: boolean;
@@ -21,7 +22,7 @@ export async function createDeck(
     await insertDeck(result.value.name);
   } catch (err) {
     console.error(err);
-    return { ok: false, message: "Could not create the deck. Please try again." };
+    return { ok: false, message: retryMessage("create the deck") };
   }
 
   revalidatePath("/");

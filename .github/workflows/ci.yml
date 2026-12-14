@@ -31,3 +31,11 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+
+      # Catches build-only failures (e.g. server-only code pulled into a
+      # client component) before Vercel does. Pages render per request, so the
+      # build never queries Supabase: these are deliberate fakes, not secrets.
+      - run: npm run build
+        env:
+          SUPABASE_URL: http://localhost:54321
+          SUPABASE_SECRET_KEY: ci-placeholder-not-a-real-key

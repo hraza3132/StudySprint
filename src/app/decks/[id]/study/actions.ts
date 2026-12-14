@@ -5,6 +5,7 @@ import { getCardBox, updateCardBox } from "@/lib/data/cards";
 import { deckPath } from "@/lib/paths";
 import { nextBox } from "@/lib/study";
 import { isUuid } from "@/lib/validation";
+import { retryMessage } from "@/lib/messages";
 
 export type RecordAnswerResult =
   | { ok: true }
@@ -20,7 +21,7 @@ export async function recordAnswer(
   correct: unknown,
 ): Promise<RecordAnswerResult> {
   if (!isUuid(cardId) || typeof correct !== "boolean") {
-    return { ok: false, message: "That answer couldn't be read." };
+    return { ok: false, message: retryMessage("read that answer") };
   }
 
   try {
@@ -32,6 +33,6 @@ export async function recordAnswer(
     return { ok: true };
   } catch (err) {
     console.error(err);
-    return { ok: false, message: "Couldn't save your answer. Try again." };
+    return { ok: false, message: retryMessage("save your answer") };
   }
 }

@@ -19,6 +19,13 @@ export function countByBox(boxes: number[]): number[] {
   return counts;
 }
 
+/** What the study session (in the browser) needs from each card. */
+export type QueueCard = { id: string; front: string; back: string };
+
+export function toQueueCard({ id, front, back }: QueueCard): QueueCard {
+  return { id, front, back };
+}
+
 export type Queueable = { box: number; created_at: string };
 
 /** Study order: lowest box first, then oldest first. Returns a new array. */
@@ -53,6 +60,13 @@ export function dropCard<T extends { id: string }>(queue: T[], cardId: string): 
 export function missCountLabel(n: number): string {
   if (n === 0) return "no misses";
   return n === 1 ? "1 miss" : `${n} misses`;
+}
+
+/** The summary's closing line; honest about cards deleted mid-session. */
+export function sessionNote(skipped: number): string {
+  if (skipped === 0) return "Every card is now answered correctly, and its box is saved.";
+  const deleted = skipped === 1 ? "1 card was" : `${skipped} cards were`;
+  return `${deleted} deleted during the session and skipped. Every other card is answered correctly, and its box is saved.`;
 }
 
 /** Correct moves a card up one box (capped at 5); wrong sends it back to 1. */

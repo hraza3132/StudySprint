@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { insertCard } from "@/lib/data/cards";
 import { removeDeck } from "@/lib/data/decks";
 import { deckPath } from "@/lib/paths";
+import { retryMessage } from "@/lib/messages";
 import {
   isUuid,
   validateCard,
@@ -39,7 +40,7 @@ export async function addCard(
     await insertCard(deckId, result.value);
   } catch (err) {
     console.error(err);
-    return { ok: false, message: "Could not add the card. Please try again." };
+    return { ok: false, message: retryMessage("add the card") };
   }
 
   revalidatePath(deckPath(deckId));
@@ -57,7 +58,7 @@ export async function deleteDeck(deckId: unknown): Promise<DeleteDeckResult> {
     await removeDeck(deckId);
   } catch (err) {
     console.error(err);
-    return { message: "Could not delete the deck. Please try again." };
+    return { message: retryMessage("delete the deck") };
   }
 
   // Outside the try: redirect works by throwing.

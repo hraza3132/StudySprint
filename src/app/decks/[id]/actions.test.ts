@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // The data layer and Next's cache/navigation are the edges of this seam.
 vi.mock("@/lib/data/decks", () => ({ removeDeck: vi.fn() }));
 vi.mock("@/lib/data/cards", () => ({ insertCard: vi.fn() }));
+import { insertCard } from "@/lib/data/cards";
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   // Like the real redirect, it throws, so code after it never runs.
@@ -14,12 +15,56 @@ vi.mock("next/navigation", () => ({
 import { removeDeck } from "@/lib/data/decks";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { deleteDeck } from "./actions";
+import { addCard, deleteDeck } from "./actions";
 
 const DECK_ID = "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e";
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+function cardForm(front: string, back: string) {
+  const data = new FormData();
+  data.set("front", front);
+  data.set("back", back);
+  return data;
+}
+
+describe("addCard", () => {
+  it("rejects a bad deck id without touching the database", async () => {
+    const state = await addCard("abc", { ok: false }, cardForm("Hola", "Hello"));
+    expect(state).toEqual({ ok: false, message: "Deck not found." });
+    expect(insertCard).not.toHaveBeenCalled();
+  });
+
+  it("returns field errors for a blank front or back, saving nothing", async () => {
+    const state = await addCard(DECK_ID, { ok: false }, cardForm(" ", ""));
+    expect(state.ok).toBe(false);
+    expect(state.errors?.front).toBeTruthy();
+    expect(state.errors?.back).toBeTruthy();
+    expect(insertCard).not.toHaveBeenCalled();
+  });
+
+  it("rejects a side over 200 characters, saving nothing", async () => {
+    const state = await addCard(DECK_ID, { ok: false }, cardForm("a".repeat(201), "ok"));
+    expect(state.errors?.front).toBeTruthy();
+    expect(insertCard).not.toHaveBeenCalled();
+  });
+
+  it("saves the trimmed card and refreshes the deck page", async () => {
+    const state = await addCard(DECK_ID, { ok: false }, cardForm(" Hola ", " Hello "));
+    expect(state).toEqual({ ok: true });
+    expect(insertCard).toHaveBeenCalledWith(DECK_ID, { front: "Hola", back: "Hello" });
+    expect(revalidatePath).toHaveBeenCalledWith(`/decks/${DECK_ID}`);
+  });
+
+  it("returns a generic message when the database fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(insertCard).mockRejectedValue(new Error("Failed to add card: boom"));
+    const state = await addCard(DECK_ID, { ok: false }, cardForm("Hola", "Hello"));
+    expect(state).toEqual({ ok: false, message: "Could not add the card. Please try again." });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
 });
 
 describe("deleteDeck", () => {

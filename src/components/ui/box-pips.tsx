@@ -1,6 +1,4 @@
-import { MAX_BOX, MIN_BOX } from "@/lib/study";
-
-const BOXES = Array.from({ length: MAX_BOX - MIN_BOX + 1 }, (_, i) => MIN_BOX + i);
+import { BOXES } from "@/lib/study";
 
 /** Leitner box as visible text ("Box 2") plus five pips filled up to it. */
 export function BoxPips({ box }: { box: number }) {

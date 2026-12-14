@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { deleteDeck } from "./actions";
 import { deleteConfirmText } from "@/lib/deck-summary";
+import { offlineMessage } from "@/lib/messages";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -54,7 +55,7 @@ export function DeleteDeck({
         setError(result.message);
       } catch (err) {
         unstable_rethrow(err); // the redirect arrives as a thrown error
-        setError("Could not delete the deck. Check your connection and try again.");
+        setError(offlineMessage("delete the deck"));
       }
     });
   }

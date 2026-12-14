@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeck } from "@/lib/data/decks";
-import { listCards, toQueueCard } from "@/lib/data/cards";
+import { listCards } from "@/lib/data/cards";
 import { deckPath } from "@/lib/paths";
-import { sortQueue } from "@/lib/study";
+import { sortQueue, toQueueCard } from "@/lib/study";
 import { isUuid } from "@/lib/validation";
 import { buttonClass } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/page-shell";

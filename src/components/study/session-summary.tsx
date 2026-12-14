@@ -5,17 +5,19 @@ import { useEffect, useRef } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { cardCountLabel } from "@/lib/deck-summary";
 import { deckPath } from "@/lib/paths";
-import { missCountLabel } from "@/lib/study";
+import { missCountLabel, sessionNote } from "@/lib/study";
 
 /** End of a session: cards studied and total misses. Takes focus so it is announced. */
 export function SessionSummary({
   deckId,
   studied,
   misses,
+  skipped,
 }: {
   deckId: string;
   studied: number;
   misses: number;
+  skipped: number;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), []);
@@ -29,7 +31,7 @@ export function SessionSummary({
         <p className="text-lg">
           You studied {cardCountLabel(studied)} with {missCountLabel(misses)}.
         </p>
-        <p className="text-ink-muted">Every card is now answered correctly, and its box is saved.</p>
+        <p className="text-ink-muted">{sessionNote(skipped)}</p>
       </div>
       <Link href={deckPath(deckId)} className={buttonClass("primary", "self-start")}>
         Back to deck

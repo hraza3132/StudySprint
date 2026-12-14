@@ -11,13 +11,6 @@ export type Card = {
   created_at: string;
 };
 
-/** What the study session needs from each card, in study order. */
-export type QueueCard = Pick<Card, "id" | "front" | "back" | "box">;
-
-export function toQueueCard({ id, front, back, box }: Card): QueueCard {
-  return { id, front, back, box };
-}
-
 export async function listCards(deckId: string): Promise<Card[]> {
   const { data, error } = await createAdminClient()
     .from("cards")

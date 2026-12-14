@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { QueueCard } from "@/lib/data/cards";
 import { deckPath } from "@/lib/paths";
+import { offlineMessage } from "@/lib/messages";
 import { GradeButtons } from "@/components/study/grade-buttons";
 import { SessionSummary } from "@/components/study/session-summary";
 import { StudyCard } from "@/components/study/study-card";
 import { BackLink } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
-import { dropCard, nextQueue } from "@/lib/study";
+import { dropCard, nextQueue, type QueueCard } from "@/lib/study";
 import { recordAnswer } from "./actions";
 
 const ANSWER_ID = "study-answer";
@@ -89,7 +89,7 @@ export function StudySession({
       setAdvanceCount((n) => n + 1);
     } catch {
       // The request itself failed (e.g. offline): keep the card, allow a retry.
-      setError("Couldn't save your answer. Check your connection and try again.");
+      setError(offlineMessage("save your answer"));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -112,6 +112,7 @@ export function StudySession({
           deckId={deckId}
           studied={initialQueue.length - skipped}
           misses={misses}
+          skipped={skipped}
         />
       ) : (
         <>

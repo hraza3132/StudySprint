@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
-import { readCardBoxes } from "@/lib/deck-summary";
+import { readCardBoxes } from "./card-boxes";
 import { countByBox } from "@/lib/study";
 
 export type Deck = { id: string; name: string; created_at: string };

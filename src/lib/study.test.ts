@@ -1,5 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { BOXES, countByBox, dropCard, missCountLabel, nextBox, nextQueue, sortQueue } from "./study";
+import { BOXES, countByBox, dropCard, sessionNote, toQueueCard, missCountLabel, nextBox, nextQueue, sortQueue } from "./study";
+
+describe("sessionNote", () => {
+  it("says every card is saved when none were skipped", () => {
+    expect(sessionNote(0)).toBe("Every card is now answered correctly, and its box is saved.");
+  });
+
+  it("owns up to cards deleted mid-session", () => {
+    expect(sessionNote(1)).toBe(
+      "1 card was deleted during the session and skipped. Every other card is answered correctly, and its box is saved.",
+    );
+    expect(sessionNote(3)).toBe(
+      "3 cards were deleted during the session and skipped. Every other card is answered correctly, and its box is saved.",
+    );
+  });
+});
+
+describe("toQueueCard", () => {
+  it("keeps only what the browser needs to show a card", () => {
+    const card = {
+      id: "c1",
+      deck_id: "d1",
+      front: "Hola",
+      back: "Hello",
+      box: 3,
+      created_at: "2026-01-01T00:00:00Z",
+    };
+    expect(toQueueCard(card)).toEqual({ id: "c1", front: "Hola", back: "Hello" });
+  });
+});
 
 describe("BOXES", () => {
   it("lists the Leitner boxes in order", () => {
