@@ -22,6 +22,11 @@ describe("deleteConfirmText", () => {
       'Delete "Verbs "irregular" 🇪🇸" and its 2 cards?',
     );
   });
+
+  it("never shortens a long name", () => {
+    const name = "a".repeat(100); // DECK_NAME_MAX
+    expect(deleteConfirmText(name, 3)).toBe(`Delete "${name}" and its 3 cards?`);
+  });
 });
 
 describe("boxCountLabel", () => {

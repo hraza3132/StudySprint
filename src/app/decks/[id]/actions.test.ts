@@ -50,7 +50,7 @@ describe("deleteDeck", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(removeDeck).mockRejectedValue(new Error("Failed to delete deck: boom"));
     await expect(deleteDeck(DECK_ID)).resolves.toEqual({
-      message: "Couldn't delete the deck. Try again.",
+      message: "Could not delete the deck. Please try again.",
     });
     expect(revalidatePath).not.toHaveBeenCalled();
     expect(redirect).not.toHaveBeenCalled();

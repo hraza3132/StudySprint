@@ -57,7 +57,7 @@ export async function deleteDeck(deckId: unknown): Promise<DeleteDeckResult> {
     await removeDeck(deckId);
   } catch (err) {
     console.error(err);
-    return { message: "Couldn't delete the deck. Try again." };
+    return { message: "Could not delete the deck. Please try again." };
   }
 
   // Outside the try: redirect works by throwing.
