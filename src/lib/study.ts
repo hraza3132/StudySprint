@@ -2,6 +2,21 @@
 export const MIN_BOX = 1;
 export const MAX_BOX = 5;
 
+/**
+ * How many cards sit in each box: index 0 is box 1, index 4 is box 5.
+ * Throws on a box outside 1–5 so bad data is loud, not silently dropped.
+ */
+export function countByBox(boxes: number[]): number[] {
+  const counts = Array.from({ length: MAX_BOX - MIN_BOX + 1 }, () => 0);
+  for (const box of boxes) {
+    if (!Number.isInteger(box) || box < MIN_BOX || box > MAX_BOX) {
+      throw new Error(`Card box out of range: ${box}`);
+    }
+    counts[box - MIN_BOX] += 1;
+  }
+  return counts;
+}
+
 export type Queueable = { box: number; created_at: string };
 
 /** Study order: lowest box first, then oldest first. Returns a new array. */

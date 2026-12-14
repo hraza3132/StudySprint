@@ -4,15 +4,14 @@ export function cardCountLabel(n: number): string {
 }
 
 /**
- * Reads the value Supabase returns for an embedded `cards(count)`:
- * `[{ count: n }]`. Throws on anything else, so a changed shape is loud
- * rather than silently showing every deck as empty.
+ * Reads the value Supabase returns for an embedded `cards(box)`:
+ * `[{ box: n }, ...]`, one entry per card. Throws on anything else, so a
+ * changed shape is loud rather than silently showing every deck as empty.
  */
-export function readCardCount(raw: unknown): number {
+export function readCardBoxes(raw: unknown): number[] {
   if (Array.isArray(raw)) {
-    if (raw.length === 0) return 0;
-    const count = (raw[0] as { count?: unknown } | null)?.count;
-    if (typeof count === "number") return count;
+    const boxes = raw.map((c) => (c as { box?: unknown } | null)?.box);
+    if (boxes.every((b): b is number => typeof b === "number")) return boxes;
   }
-  throw new Error("Unexpected card count shape from Supabase");
+  throw new Error("Unexpected card boxes shape from Supabase");
 }

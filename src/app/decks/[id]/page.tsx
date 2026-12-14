@@ -5,6 +5,8 @@ import { listCards } from "@/lib/data/cards";
 import { isUuid } from "@/lib/validation";
 import { cardCountLabel } from "@/lib/deck-summary";
 import { studyPath } from "@/lib/paths";
+import { countByBox } from "@/lib/study";
+import { BoxBreakdown } from "@/components/box-breakdown";
 import { CardRow } from "@/components/card-row";
 import { buttonClass } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/page-shell";
@@ -30,6 +32,13 @@ export default async function DeckPage({ params }: PageProps<"/decks/[id]">) {
           Study
         </Link>
       </header>
+
+      {cards.length > 0 && (
+        <section className="flex flex-col gap-3" aria-labelledby="boxes-heading">
+          <h2 id="boxes-heading" className="text-xl font-bold">Cards in each box</h2>
+          <BoxBreakdown boxCounts={countByBox(cards.map((c) => c.box))} />
+        </section>
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold">Cards</h2>

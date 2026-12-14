@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { dropCard, missCountLabel, nextBox, nextQueue, sortQueue } from "./study";
+import { countByBox, dropCard, missCountLabel, nextBox, nextQueue, sortQueue } from "./study";
+
+describe("countByBox", () => {
+  it("counts zero cards in every box for an empty deck", () => {
+    expect(countByBox([])).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("counts how many cards sit in each box, box 1 first", () => {
+    expect(countByBox([1, 2, 1, 4, 1, 2, 5])).toEqual([3, 2, 0, 1, 1]);
+  });
+
+  it.each([0, 6, 2.5, -1, NaN])("throws on a box outside 1–5 (%s)", (box) => {
+    expect(() => countByBox([1, box])).toThrow(/box/i);
+  });
+});
 
 describe("missCountLabel", () => {
   it.each([

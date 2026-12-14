@@ -9,6 +9,16 @@
   --color-accent: #2b50c8;
   --color-accent-strong: #213e9e;
   --color-error: #b3261e;
+
+  /* Leitner boxes 1–5: sequential ramp of the accent, light (not learned) to
+     dark (well learned). Validated (dataviz validate_palette.js --ordinal)
+     against paper and white: monotone lightness, visible steps, light end
+     >= 2:1 contrast. */
+  --color-box-1: #96ade2;
+  --color-box-2: #7997dd;
+  --color-box-3: #5d80d6;
+  --color-box-4: #4268cf;
+  --color-box-5: #2b50c8;
 }
 
 @theme inline {
